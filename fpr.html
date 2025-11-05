@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Find Patient Records - Laboratory</title>
+  <link rel="stylesheet" href="fpr.css" />
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>R.O Diagnostics</h1>
+      <nav>
+        <ul>
+          <li><a href="Homepage.html">Home</a></li>
+          <li><a href="fpr.html">Find Patient Record</a></li>
+          <li><a href="rp.html">Capture Vitals</a></li>
+          <li><a href="as.html">Appointment Scheduling</a></li>
+          <li><a href="login.html">Logout</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container1">
+    <h2>Find Patient Records</h2>
+
+    <form id="searchForm">
+      <label for="searchType">Search By:</label>
+      <select id="searchType" name="searchType">
+        <option value="id">Patient ID</option>
+        <option value="name">Patient Name</option>
+        <option value="date">Test Date</option>
+      </select>
+
+      <label for="searchQuery">Enter Search Query:</label>
+      <input type="text" id="searchQuery" name="searchQuery" placeholder="e.g., 12345 or John Doe" required>
+
+      <button type="submit">Search</button>
+      <button type="button" id="registerBtn">Register Patient</button>
+    </form>
+
+    <h3>Search Results</h3>
+
+    <table id="resultsTable">
+      <thead>
+        <tr>
+          <th>Patient ID</th>
+          <th>Name</th>
+          <th>Test Date</th>
+          <th>Results</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="resultsBody"></tbody>
+    </table>
+
+    <div id="noResults" class="no-results" style="display: none;">No records found.</div>
+  </div>
+
+  <!-- Register Patient Popup -->
+  <div id="popup" class="popup">
+    <div class="popup-content">
+      <h3>Register New Patient</h3>
+      <input type="text" id="newId" placeholder="Patient ID" required />
+      <input type="text" id="newName" placeholder="Patient Name" required />
+      <input type="date" id="newDate" required />
+      <input type="text" id="newResult" placeholder="Result" required />
+      <div class="popup-buttons">
+        <button id="closePopup">Cancel</button>
+        <button id="savePatient">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Details Popup -->
+  <div id="detailsPopup" class="popup">
+    <div class="popup-content">
+      <h3>Patient Details</h3>
+      <p><strong>Patient ID:</strong> <span id="detailId"></span></p>
+      <p><strong>Name:</strong> <span id="detailName"></span></p>
+      <p><strong>Test Date:</strong> <span id="detailDate"></span></p>
+      <p><strong>Result:</strong> <span id="detailResult"></span></p>
+      <div class="popup-buttons">
+        <button id="closeDetails">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const patients = [
+      { id: "12345", name: "John Doe", date: "2023-10-01", result: "Normal" },
+      { id: "67890", name: "Jane Smith", date: "2023-10-02", result: "Abnormal" },
+      { id: "54321", name: "Carlos Reyes", date: "2023-09-15", result: "Normal" }
+    ];
+
+    const searchForm = document.getElementById('searchForm');
+    const resultsBody = document.getElementById('resultsBody');
+    const noResultsDiv = document.getElementById('noResults');
+    const registerBtn = document.getElementById('registerBtn');
+    const popup = document.getElementById('popup');
+    const closePopup = document.getElementById('closePopup');
+    const savePatient = document.getElementById('savePatient');
+
+    const detailsPopup = document.getElementById('detailsPopup');
+    const closeDetails = document.getElementById('closeDetails');
+    const detailId = document.getElementById('detailId');
+    const detailName = document.getElementById('detailName');
+    const detailDate = document.getElementById('detailDate');
+    const detailResult = document.getElementById('detailResult');
+
+    // Show register popup
+    registerBtn.addEventListener('click', () => popup.style.display = 'flex');
+
+    // Close register popup
+    closePopup.addEventListener('click', () => popup.style.display = 'none');
+
+    // Save new patient
+    savePatient.addEventListener('click', () => {
+      const id = document.getElementById('newId').value.trim();
+      const name = document.getElementById('newName').value.trim();
+      const date = document.getElementById('newDate').value;
+      const result = document.getElementById('newResult').value.trim();
+
+      if (!id || !name || !date || !result) {
+        alert("Please fill in all fields.");
+        return;
+      }
+
+      patients.push({ id, name, date, result });
+      popup.style.display = 'none';
+      alert("Patient registered successfully!");
+
+      // Clear inputs
+      document.getElementById('newId').value = '';
+      document.getElementById('newName').value = '';
+      document.getElementById('newDate').value = '';
+      document.getElementById('newResult').value = '';
+
+      displayPatients(patients);
+    });
+
+    // Search function
+    searchForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      const query = document.getElementById('searchQuery').value.trim().toLowerCase();
+      const type = document.getElementById('searchType').value;
+
+      const filtered = patients.filter(p => {
+        if (type === 'id') return p.id.toLowerCase().includes(query);
+        if (type === 'name') return p.name.toLowerCase().includes(query);
+        if (type === 'date') return p.date.includes(query);
+        return false;
+      });
+
+      displayPatients(filtered);
+    });
+
+    // Display patients in table
+    function displayPatients(list) {
+      resultsBody.innerHTML = '';
+      if (list.length > 0) {
+        noResultsDiv.style.display = 'none';
+        list.forEach((p, index) => {
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>${p.id}</td>
+            <td>${p.name}</td>
+            <td>${p.date}</td>
+            <td>${p.result}</td>
+            <td><a href="#" class="viewDetails" data-index="${index}">View Details</a></td>
+          `;
+          resultsBody.appendChild(row);
+        });
+
+        // Add click events for each "View Details"
+        document.querySelectorAll('.viewDetails').forEach(link => {
+          link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const index = e.target.getAttribute('data-index');
+            const patient = list[index];
+            showDetails(patient);
+          });
+        });
+
+      } else {
+        noResultsDiv.style.display = 'block';
+      }
+    }
+
+    // Show details popup
+    function showDetails(patient) {
+      detailId.textContent = patient.id;
+      detailName.textContent = patient.name;
+      detailDate.textContent = patient.date;
+      detailResult.textContent = patient.result;
+      detailsPopup.style.display = 'flex';
+    }
+
+    // Close details popup
+    closeDetails.addEventListener('click', () => detailsPopup.style.display = 'none');
+
+    // Display all by default
+    displayPatients(patients);
+  </script>
+</body>
+</html>

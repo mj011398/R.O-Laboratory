@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointment Scheduling - Laboratory</title>
+    <link rel="stylesheet" href="as.css">
+<body>
+    <header>
+        <div class="container">
+            <h1>R.O Diagnostics</h1>
+            <nav>
+                <ul>
+                    <li><a href="Homepage.html">Home</a></li>
+                    <li><a href="fpr.html">Find Patient Record</a></li>
+                    <li><a href="rp.html">Capture Vitals</a></li>
+                    <li><a href="as.html">Appointment Scheduling</a></li>
+                    <li><a href="login.html">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+            <div class="container1">
+        <h2>Appointment Scheduling</h2>
+        
+        <!-- Scheduling Form -->
+        <form id="scheduleForm">
+            <input type="hidden" id="editIndex" value="">
+            
+            <label for="patientName">Patient Name:</label>
+            <input type="text" id="patientName" name="patientName" placeholder="Enter patient name" required>
+            
+            <label for="patientId">Patient ID:</label>
+            <input type="text" id="patientId" name="patientId" placeholder="Enter patient ID" required>
+            
+            <label for="testType">Test Type:</label>
+            <select id="testType" name="testType">
+                <option value="Blood Test">Blood Test</option>
+                <option value="Urine Test">Urine Test</option>
+                <option value="X-Ray">X-Ray</option>
+                <option value="Other">Other</option>
+            </select>
+            
+            <label for="appointmentDate">Appointment Date:</label>
+            <input type="date" id="appointmentDate" name="appointmentDate" required>
+            
+            <label for="appointmentTime">Appointment Time:</label>
+            <input type="time" id="appointmentTime" name="appointmentTime" required>
+            
+            <label for="notes">Notes (Optional):</label>
+            <textarea id="notes" name="notes" placeholder="Additional notes"></textarea>
+            
+            <button type="submit">Schedule Appointment</button>
+        </form>
+        
+        <!-- Upcoming Appointments -->
+        <h3>Upcoming Appointments</h3>
+        <table id="appointmentsTable">
+            <thead>
+                <tr>
+                    <th>Patient Name</th>
+                    <th>Test Type</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="appointmentsBody">
+                <!-- Dynamic rows appear here -->
+            </tbody>
+        </table>
+        <div id="noAppointments" class="no-appointments">No upcoming appointments.</div>
+    </div>
+
+    <script>
+        const scheduleForm = document.getElementById('scheduleForm');
+        const appointmentsBody = document.getElementById('appointmentsBody');
+        const noAppointments = document.getElementById('noAppointments');
+        const editIndexField = document.getElementById('editIndex');
+
+        let appointments = [];
+
+        function renderAppointments() {
+            appointmentsBody.innerHTML = "";
+            if (appointments.length === 0) {
+                noAppointments.style.display = 'block';
+                return;
+            }
+            noAppointments.style.display = 'none';
+            appointments.forEach((appt, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${appt.patientName}</td>
+                    <td>${appt.testType}</td>
+                    <td>${appt.date}</td>
+                    <td>${appt.time}</td>
+                    <td>
+                        <a href="#" class="edit" data-index="${index}">Edit</a> | 
+                        <a href="#" class="cancel" data-index="${index}">Cancel</a>
+                    </td>
+                `;
+                appointmentsBody.appendChild(row);
+            });
+        }
+
+        scheduleForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const patientName = document.getElementById('patientName').value.trim();
+            const patientId = document.getElementById('patientId').value.trim();
+            const testType = document.getElementById('testType').value;
+            const date = document.getElementById('appointmentDate').value;
+            const time = document.getElementById('appointmentTime').value;
+            const notes = document.getElementById('notes').value.trim();
+            const editIndex = editIndexField.value;
+
+            if (!patientName || !patientId || !date || !time) {
+                alert('Please fill in all required fields.');
+                return;
+            }
+
+            if (editIndex === "") {
+                // Add new appointment
+                appointments.push({ patientName, patientId, testType, date, time, notes });
+                alert(`Appointment scheduled for ${patientName} on ${date} at ${time}.`);
+            } else {
+                // Update existing appointment
+                appointments[editIndex] = { patientName, patientId, testType, date, time, notes };
+                alert(`Appointment updated for ${patientName}.`);
+                editIndexField.value = "";
+                scheduleForm.querySelector('button').textContent = "Schedule Appointment";
+            }
+
+            scheduleForm.reset();
+            renderAppointments();
+        });
+
+        // Handle Edit and Cancel clicks
+        appointmentsBody.addEventListener('click', function(e) {
+            e.preventDefault();
+            const target = e.target;
+            const index = target.getAttribute('data-index');
+
+            if (target.classList.contains('cancel')) {
+                if (confirm('Cancel this appointment?')) {
+                    appointments.splice(index, 1);
+                    renderAppointments();
+                }
+            }
+
+            if (target.classList.contains('edit')) {
+                const appt = appointments[index];
+                document.getElementById('patientName').value = appt.patientName;
+                document.getElementById('patientId').value = appt.patientId;
+                document.getElementById('testType').value = appt.testType;
+                document.getElementById('appointmentDate').value = appt.date;
+                document.getElementById('appointmentTime').value = appt.time;
+                document.getElementById('notes').value = appt.notes;
+                editIndexField.value = index;
+                scheduleForm.querySelector('button').textContent = "Update Appointment";
+            }
+        });
+    </script>
+</body>
+</html>

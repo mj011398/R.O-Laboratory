@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnostic Center and Laboratory Clinic | R.O Diagnostics</title>
+    <link rel="stylesheet" href="Homepage.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>R.O Diagnostics</h1>
+            <nav>
+                <ul>
+                    <li><a href="Homepage.html">Home</a></li>
+                    <li><a href="fpr.html">Find Patient Record</a></li>
+                    <li><a href="rp.html">Capture Vitals</a></li>
+                    <li><a href="as.html">Appointment Scheduling</a></li>
+                    <li><a href="login.html">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section id="home" class="hero">
+        <div class="container">
+            <h2>Welcome to R.O Diagnostics</h2>
+            <p>Leading diagnostic center and laboratory clinic for accurate and reliable health testing.</p>
+            <a href="as.html" class="btn">Book an Appointment</a>
+        </div>
+    </section>
+
+    <section id="services">
+        <div class="container">
+            <h2>Our Services</h2>
+            <div class="services">
+                <div class="service">
+                    <img src="bt.jpg" alt="Blood Tests">
+                    <h3>Blood Tests</h3>
+                    <p>Comprehensive blood analysis for various health conditions.</p>
+                </div>
+                <div class="service">
+                    <img src="xr.jpg" alt="Imaging">
+                    <h3>Imaging Services</h3>
+                    <p>X-rays, ultrasounds, and more for detailed diagnostics.</p>
+                </div>
+                <div class="service">
+                    <img src="pat.jpg" alt="Pathology">
+                    <h3>Pathology</h3>
+                    <p>Expert pathology services for accurate disease detection.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about">
+        <div class="container">
+            <h2>About Us</h2>
+            <p>R.O Diagnostics is a trusted diagnostic center and laboratory clinic committed to providing high-quality, precise medical testing services. With state-of-the-art equipment and experienced professionals, we ensure reliable results for your health needs.</p>
+        </div>
+    </section>
+
+    <section id="contact">
+        <div class="container">
+            <h2>Contact Us</h2>
+            <form id="contactForm">
+                <input type="text" placeholder="Your Name" required>
+                <input type="email" placeholder="Your Email" required>
+                <textarea placeholder="Your Message" rows="5" required></textarea>
+                <button type="submit" class="btn">Send Message</button>
+            </form>
+            <p>Address: 123 Medical Street, Manila, Philippines | Phone: +63 123 456 7890 | Email: info@rod.com.ph</p>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 R.O Diagnostics. All rights reserved.</p>
+            <ul>
+                <li><a href="#">Privacy Policy</a></li>
+                <li><a href="#">Terms of Service</a></li>
+            </ul>
+        </div>
+    </footer>
+
+    <script>
+        // Simple form submission handler
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Thank you for your message! We will get back to you soon.');
+            // In a real site, you'd send this to a server
+        });
+    </script>
+</body>
+</html>

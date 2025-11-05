@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Capture Vitals - Laboratory</title>
+  <link rel="stylesheet" href="rp.css">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>R.O Diagnostics</h1>
+      <nav>
+        <ul>
+          <li><a href="Homepage.html">Home</a></li>
+          <li><a href="fpr.html">Find Patient Record</a></li>
+          <li><a href="rp.html" class="active">Capture Vitals</a></li>
+          <li><a href="as.html">Appointment Scheduling</a></li>
+          <li><a href="login.html">Logout</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container1">
+    <h2>Capture Vitals</h2>
+
+    <!-- Vitals Form -->
+    <form id="vitalsForm">
+      <label for="patientId">Patient ID:</label>
+      <input type="text" id="patientId" name="patientId" placeholder="Enter patient ID" required>
+
+      <label for="bloodPressure">Blood Pressure (e.g., 120/80 mmHg):</label>
+      <input type="text" id="bloodPressure" name="bloodPressure" placeholder="Systolic/Diastolic" required>
+
+      <label for="temperature">Temperature (°C):</label>
+      <input type="number" id="temperature" name="temperature" step="0.1" placeholder="e.g., 36.5" required>
+
+      <label for="heartRate">Heart Rate (bpm):</label>
+      <input type="number" id="heartRate" name="heartRate" placeholder="e.g., 72" required>
+
+      <label for="weight">Weight (kg):</label>
+      <input type="number" id="weight" name="weight" step="0.1" placeholder="e.g., 70.5" required>
+
+      <label for="height">Height (cm):</label>
+      <input type="number" id="height" name="height" step="0.1" placeholder="e.g., 170" required>
+
+      <label for="oxygenSat">Oxygen Saturation (%):</label>
+      <input type="number" id="oxygenSat" name="oxygenSat" min="0" max="100" placeholder="e.g., 98" required>
+
+      <label for="notes">Notes (Optional):</label>
+      <input type="text" id="notes" name="notes" placeholder="Any additional observations">
+
+      <button type="submit">Save Vitals</button>
+    </form>
+
+    <div id="successMessage" class="success-message">Vitals captured successfully!</div>
+
+    <!-- Search and Results Section -->
+    <div class="search-section">
+      <h3>Search Vitals Record</h3>
+      <input type="text" id="searchPatientId" placeholder="Enter Patient ID to search">
+      <button id="searchBtn">Search</button>
+    </div>
+
+    <div id="resultDisplay" class="result-display">
+      <h3>Patient Vitals Result</h3>
+      <table class="vitals-table">
+        <thead>
+          <tr>
+            <th>Patient ID</th>
+            <th>BP</th>
+            <th>Temp (°C)</th>
+            <th>HR (bpm)</th>
+            <th>Wt. (kg)</th>
+            <th>Ht. (cm)</th>
+            <th>OS (%)</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody id="resultBody">
+          <tr><td colspan="8" class="no-result">No Result Found</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const resultBody = document.getElementById('resultBody');
+
+    // --- Helper functions ---
+    function getAllVitals() {
+      return JSON.parse(localStorage.getItem('vitalsRecords')) || [];
+    }
+
+    function saveAllVitals(vitalsList) {
+      localStorage.setItem('vitalsRecords', JSON.stringify(vitalsList));
+    }
+
+    function displayAllVitals(vitalsList) {
+      resultBody.innerHTML = '';
+
+      if (vitalsList.length === 0) {
+        showNoResult();
+        return;
+      }
+
+      vitalsList.forEach(vitals => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${vitals.patientId}</td>
+          <td>${vitals.bloodPressure}</td>
+          <td>${vitals.temperature}</td>
+          <td>${vitals.heartRate}</td>
+          <td>${vitals.weight}</td>
+          <td>${vitals.height}</td>
+          <td>${vitals.oxygenSat}</td>
+          <td>${vitals.notes || 'N/A'}</td>
+        `;
+        resultBody.appendChild(row);
+      });
+    }
+
+    function showNoResult() {
+      resultBody.innerHTML = `<tr><td colspan="8" class="no-result">No Result Found</td></tr>`;
+    }
+
+    // --- Save vitals ---
+    document.getElementById('vitalsForm').addEventListener('submit', function (event) {
+      event.preventDefault();
+
+      const vitals = {
+        patientId: document.getElementById('patientId').value.trim(),
+        bloodPressure: document.getElementById('bloodPressure').value.trim(),
+        temperature: document.getElementById('temperature').value.trim(),
+        heartRate: document.getElementById('heartRate').value.trim(),
+        weight: document.getElementById('weight').value.trim(),
+        height: document.getElementById('height').value.trim(),
+        oxygenSat: document.getElementById('oxygenSat').value.trim(),
+        notes: document.getElementById('notes').value.trim(),
+      };
+
+      if (!vitals.patientId) {
+        alert('Please enter a valid Patient ID.');
+        return;
+      }
+
+      const allVitals = getAllVitals();
+      allVitals.push(vitals);
+      saveAllVitals(allVitals);
+
+      // Feedback
+      document.getElementById('successMessage').style.display = 'block';
+      setTimeout(() => (document.getElementById('successMessage').style.display = 'none'), 2000);
+
+      // Reset form
+      document.getElementById('vitalsForm').reset();
+
+      // Refresh table
+      displayAllVitals(allVitals);
+    });
+
+    // --- Search vitals by Patient ID ---
+    document.getElementById('searchBtn').addEventListener('click', function () {
+      const searchId = document.getElementById('searchPatientId').value.trim();
+      const allVitals = getAllVitals();
+
+      if (!searchId) {
+        alert('Please enter a Patient ID to search.');
+        return;
+      }
+
+      const filtered = allVitals.filter(v => v.patientId === searchId);
+      if (filtered.length > 0) {
+        displayAllVitals(filtered);
+      } else {
+        showNoResult();
+      }
+    });
+
+    // --- Load data on page load ---
+    document.addEventListener('DOMContentLoaded', function () {
+      const allVitals = getAllVitals();
+      displayAllVitals(allVitals);
+    });
+  </script>
+</body>
+</html>
